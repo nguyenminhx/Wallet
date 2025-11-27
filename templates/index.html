@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto Wallet | Premium</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: rgba(148, 163, 184, 0.1);
+            --glass: blur(12px);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(168, 85, 247, 0.15) 0%, transparent 20%);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            text-align: center;
+            font-weight: 600;
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 2.5rem;
+            margin: 0;
+        }
+
+        .lang-switch {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .lang-switch:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+        }
+
+        .card h2 {
+            font-size: 1.25rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-main);
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        button {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: var(--primary-hover);
+        }
+
+        .result-box {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            word-break: break-all;
+            display: none;
+        }
+
+        .result-box.visible {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .qr-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: white;
+            border-radius: 8px;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .history-list {
+            list-style: none;
+            margin-top: 1rem;
+        }
+
+        .history-item {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .tx-hash {
+            color: var(--primary);
+            font-family: monospace;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .status-valid {
+            color: #4ade80;
+        }
+
+        .status-invalid {
+            color: #f87171;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header-container">
+            <h1 data-i18n="app_title">Crypto Wallet</h1>
+            <button class="lang-switch" onclick="toggleLanguage()">VN / EN</button>
+        </div>
+
+        <!-- Generate Section -->
+        <div class="card">
+            <h2 data-i18n="gen_title">1. Generate Wallet</h2>
+            <p style="color: var(--text-muted); margin-bottom: 1rem;" data-i18n="gen_desc">Create a new
+                Ethereum-compatible key pair.</p>
+            <button onclick="generateWallet()" data-i18n="gen_btn">Generate New Wallet</button>
+            <div id="generateResult" class="result-box">
+                <div class="form-group">
+                    <label data-i18n="priv_key">Private Key</label>
+                    <input type="text" id="genPrivKey" readonly>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="pub_key">Public Key</label>
+                    <input type="text" id="genPubKey" readonly>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="address">Address</label>
+                    <input type="text" id="genAddress" readonly>
+                </div>
+                <div id="qrcode" class="qr-container"></div>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <!-- Sign Section -->
+            <div class="card">
+                <h2 data-i18n="sign_title">2. Sign Message</h2>
+                <div class="form-group">
+                    <label data-i18n="priv_key">Private Key</label>
+                    <input type="text" id="signPrivKey" placeholder="Paste Private Key">
+                </div>
+                <div class="form-group">
+                    <label data-i18n="message">Message</label>
+                    <input type="text" id="signMessage" placeholder="Enter message to sign">
+                </div>
+                <button onclick="signMessage()" data-i18n="sign_btn">Sign Message</button>
+                <div id="signResult" class="result-box">
+                    <label data-i18n="signature">Signature</label>
+                    <div id="signatureOutput" style="color: #a5b4fc;"></div>
+                </div>
+            </div>
+
+            <!-- Verify Section -->
+            <div class="card">
+                <h2 data-i18n="verify_title">3. Verify Signature</h2>
+                <div class="form-group">
+                    <label data-i18n="pub_key">Public Key</label>
+                    <input type="text" id="verifyPubKey" placeholder="Paste Public Key">
+                </div>
+                <div class="form-group">
+                    <label data-i18n="message">Message</label>
+                    <input type="text" id="verifyMessage" placeholder="Original message">
+                </div>
+                <div class="form-group">
+                    <label data-i18n="signature">Signature</label>
+                    <input type="text" id="verifySignature" placeholder="Paste Signature">
+                </div>
+                <button onclick="verifySignature()" data-i18n="verify_btn">Verify</button>
+                <div id="verifyResult" class="result-box">
+                    <div id="verificationOutput"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Section (New Feature) -->
+        <div class="card">
+            <h2 data-i18n="history_title">Recent Transactions</h2>
+            <button onclick="loadHistory()" style="width: auto; padding: 0.5rem 1rem; margin-bottom: 1rem;"
+                data-i18n="refresh_btn">Refresh</button>
+            <div id="historyList" class="history-list">
+                <!-- History items will be injected here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Language Data
+        const translations = {
+            en: {
+                app_title: "Crypto Wallet",
+                gen_title: "1. Generate Wallet",
+                gen_desc: "Create a new Ethereum-compatible key pair.",
+                gen_btn: "Generate New Wallet",
+                priv_key: "Private Key",
+                pub_key: "Public Key",
+                address: "Address",
+                sign_title: "2. Sign Message",
+                message: "Message",
+                sign_btn: "Sign Message",
+                signature: "Signature",
+                verify_title: "3. Verify Signature",
+                verify_btn: "Verify",
+                history_title: "Recent Transactions",
+                refresh_btn: "Refresh",
+                status_valid: "✓ Signature is VALID",
+                status_invalid: "✗ Signature is INVALID",
+                error_gen: "Error generating wallet",
+                error_fill: "Please fill in all fields",
+                error_sign: "Error signing message",
+                error_verify: "Error verifying signature"
+            },
+            vn: {
+                app_title: "Ví Tiền Điện Tử",
+                gen_title: "1. Tạo Ví Mới",
+                gen_desc: "Tạo một cặp khóa tương thích Ethereum mới.",
+                gen_btn: "Tạo Ví Ngay",
+                priv_key: "Khóa Riêng Tư (Private Key)",
+                pub_key: "Khóa Công Khai (Public Key)",
+                address: "Địa Chỉ Ví",
+                sign_title: "2. Ký Thông Điệp",
+                message: "Nội Dung",
+                sign_btn: "Ký Thông Điệp",
+                signature: "Chữ Ký Số",
+                verify_title: "3. Xác Thực Chữ Ký",
+                verify_btn: "Xác Thực",
+                history_title: "Giao Dịch Gần Đây",
+                refresh_btn: "Làm Mới",
+                status_valid: "✓ Chữ ký HỢP LỆ",
+                status_invalid: "✗ Chữ ký KHÔNG HỢP LỆ",
+                error_gen: "Lỗi khi tạo ví",
+                error_fill: "Vui lòng điền đầy đủ thông tin",
+                error_sign: "Lỗi khi ký thông điệp",
+                error_verify: "Lỗi khi xác thực chữ ký"
+            }
+        };
+
+        let currentLang = 'en';
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'vn' : 'en';
+            updateLanguage();
+        }
+
+        function updateLanguage() {
+            const elements = document.querySelectorAll('[data-i18n]');
+            elements.forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[currentLang][key]) {
+                    el.innerText = translations[currentLang][key];
+                }
+            });
+
+            // Update placeholders if needed
+            const placeholders = {
+                signPrivKey: currentLang === 'en' ? 'Paste Private Key' : 'Dán Khóa Riêng Tư',
+                signMessage: currentLang === 'en' ? 'Enter message to sign' : 'Nhập nội dung cần ký',
+                verifyPubKey: currentLang === 'en' ? 'Paste Public Key' : 'Dán Khóa Công Khai',
+                verifyMessage: currentLang === 'en' ? 'Original message' : 'Nội dung gốc',
+                verifySignature: currentLang === 'en' ? 'Paste Signature' : 'Dán Chữ Ký'
+            };
+
+            for (const [id, text] of Object.entries(placeholders)) {
+                const el = document.getElementById(id);
+                if (el) el.placeholder = text;
+            }
+        }
+
+        async function generateWallet() {
+            try {
+                const res = await fetch('/api/generate', { method: 'POST' });
+                const data = await res.json();
+
+                if (data.status === 'success') {
+                    document.getElementById('genPrivKey').value = data.private_key;
+                    document.getElementById('genPubKey').value = data.public_key;
+                    document.getElementById('genAddress').value = data.address;
+                    document.getElementById('generateResult').classList.add('visible');
+
+                    // Generate QR Code
+                    const qrContainer = document.getElementById('qrcode');
+                    qrContainer.innerHTML = ''; // Clear previous
+                    new QRCode(qrContainer, {
+                        text: data.address,
+                        width: 128,
+                        height: 128
+                    });
+
+                    // Auto-fill other sections for convenience
+                    document.getElementById('signPrivKey').value = data.private_key;
+                    document.getElementById('verifyPubKey').value = data.public_key;
+                }
+            } catch (e) {
+                alert(translations[currentLang].error_gen);
+            }
+        }
+
+        async function signMessage() {
+            const private_key = document.getElementById('signPrivKey').value;
+            const message = document.getElementById('signMessage').value;
+
+            if (!private_key || !message) {
+                alert(translations[currentLang].error_fill);
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/sign', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ private_key, message })
+                });
+                const data = await res.json();
+
+                if (data.status === 'success') {
+                    document.getElementById('signatureOutput').innerText = data.signature;
+                    document.getElementById('signResult').classList.add('visible');
+
+                    // Auto-fill verify section
+                    document.getElementById('verifyMessage').value = message;
+                    document.getElementById('verifySignature').value = data.signature;
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (e) {
+                alert(translations[currentLang].error_sign);
+            }
+        }
+
+        async function verifySignature() {
+            const public_key = document.getElementById('verifyPubKey').value;
+            const message = document.getElementById('verifyMessage').value;
+            const signature = document.getElementById('verifySignature').value;
+
+            if (!public_key || !message || !signature) {
+                alert(translations[currentLang].error_fill);
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/verify', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ public_key, message, signature })
+                });
+                const data = await res.json();
+
+                const output = document.getElementById('verificationOutput');
+                document.getElementById('verifyResult').classList.add('visible');
+
+                if (data.status === 'success') {
+                    if (data.valid) {
+                        output.innerHTML = `<span class="status-valid">${translations[currentLang].status_valid}</span>`;
+                    } else {
+                        output.innerHTML = `<span class="status-invalid">${translations[currentLang].status_invalid}</span>`;
+                    }
+                } else {
+                    output.innerText = 'Error: ' + data.message;
+                }
+            } catch (e) {
+                alert(translations[currentLang].error_verify);
+            }
+        }
+
+        async function loadHistory() {
+            try {
+                const res = await fetch('/api/history');
+                const data = await res.json();
+
+                if (data.status === 'success') {
+                    const list = document.getElementById('historyList');
+                    list.innerHTML = '';
+
+                    data.history.forEach(tx => {
+                        const item = document.createElement('div');
+                        item.className = 'history-item';
+                        item.innerHTML = `
+                            <div>
+                                <div class="tx-hash">${tx.hash}</div>
+                                <div style="color: var(--text-muted); font-size: 0.8rem;">
+                                    From: ${tx.from.substring(0, 10)}... To: ${tx.to.substring(0, 10)}...
+                                </div>
+                            </div>
+                            <div style="font-weight: 600;">${tx.value}</div>
+                        `;
+                        list.appendChild(item);
+                    });
+                }
+            } catch (e) {
+                console.error("Failed to load history");
+            }
+        }
+
+        // Initial load
+        loadHistory();
+    </script>
+</body>
+
+</html>
